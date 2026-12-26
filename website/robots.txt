@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /source/
+Sitemap: https://www.sidhucartage.com/sitemap.xml

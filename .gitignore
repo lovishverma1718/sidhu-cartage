@@ -1,0 +1,3 @@
+# Client source files: private documents and unedited photos, kept off the public repo
+*.pdf
+PHOTO-*
