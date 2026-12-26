@@ -1,0 +1,4 @@
+# The finished site lives in website/; there is no build step.
+[build]
+  publish = "website"
+  command = ""
