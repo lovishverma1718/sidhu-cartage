@@ -154,11 +154,11 @@ $$("form[data-subject]").forEach(form => {
         const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ to, subject: form.dataset.subject, ...Object.fromEntries(rows) }) });
         if (!r.ok) throw 0;
         status.textContent = "Thanks, we have your request and will be in touch."; form.reset();
-      } catch { status.textContent = `That didn’t send. Please email ${to} or call 416-720-0097.`; }
+      } catch { status.textContent = `That didn’t send. Please email ${to} or call 905-595-0401.`; }
       return;
     }
     location.href = `mailto:${to}?subject=${encodeURIComponent(form.dataset.subject)}&body=${encodeURIComponent(rows.map(r => r.join(": ")).join("\r\n"))}`;
-    status.textContent = `Your email app should now be open with everything filled in. Press send to finish. If nothing opened, email ${to} or call 416-720-0097.`;
+    status.textContent = `Your email app should now be open with everything filled in. Press send to finish. If nothing opened, email ${to} or call 905-595-0401.`;
   });
 });
 }
