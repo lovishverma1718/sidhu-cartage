@@ -3,7 +3,7 @@
    message filled in. Paste a form service URL (Formspree, Basin, your own API)
    and they are sent directly instead. */
 const FORM_ENDPOINT = "";
-const FORM_EMAIL = "Harman@SidhuCartage.com";
+const FORM_EMAIL = "info@sidhucartage.com"; // a form can override this with data-to
 
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -19,6 +19,9 @@ const menu = open => { top.classList.toggle("open", open); burger.setAttribute("
 burger.addEventListener("click", () => menu(!top.classList.contains("open")));
 addEventListener("keydown", e => { if (e.key === "Escape" && top.classList.contains("open")) { menu(false); burger.focus(); } });
 matchMedia("(min-width:1161px)").addEventListener("change", () => menu(false));
+
+/* Services menu: Escape closes it, moving away re-arms it */
+$$(".has").forEach(h => { h.addEventListener("keydown", e => { if (e.key === "Escape") h.classList.add("shut"); }); for (const t of ["pointerleave", "focusout"]) h.addEventListener(t, () => h.classList.remove("shut")); });
 
 /* load builder: 26 pallet positions in a 53-foot trailer */
 const load = $("#load");
@@ -116,6 +119,7 @@ if (map) {
     return [(x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - h / 2, w, h];
   };
   const show = (id, now) => {
+    if (!map.clientWidth || !map.clientHeight) return;
     cur = id; const r = D.regions.find(r => r.id === id), names = r ? [...new Set(["Brampton", ...r.cities])] : Object.keys(C);
     for (const n in C) { city[n].classList.toggle("on", names.includes(n)); city[n].classList.toggle("nolabel", !r && (!key.includes(n) || (map.clientWidth < 600 && ["Timmins", "Sudbury", "Windsor"].includes(n)))); }
     paths.forEach(p => p.e.classList.toggle("on", !r || p.id === id));
@@ -139,7 +143,7 @@ if (map) {
 /* forms */
 const q = new URLSearchParams(location.search);
 $$("form[data-subject]").forEach(form => {
-  const status = $(".status", form);
+  const status = $(".status", form), to = form.dataset.to || FORM_EMAIL;
   for (const n of ["from", "to", "service", "size"]) if (q.get(n) && form.elements[n]) form.elements[n].value = q.get(n);
   form.addEventListener("submit", async e => {
     e.preventDefault();
@@ -147,14 +151,14 @@ $$("form[data-subject]").forEach(form => {
     if (FORM_ENDPOINT) {
       status.textContent = "Sending…";
       try {
-        const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ subject: form.dataset.subject, ...Object.fromEntries(rows) }) });
+        const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ to, subject: form.dataset.subject, ...Object.fromEntries(rows) }) });
         if (!r.ok) throw 0;
         status.textContent = "Thanks, we have your request and will be in touch."; form.reset();
-      } catch { status.textContent = `That didn’t send. Please email ${FORM_EMAIL} or call 416-720-0097.`; }
+      } catch { status.textContent = `That didn’t send. Please email ${to} or call 416-720-0097.`; }
       return;
     }
-    location.href = `mailto:${FORM_EMAIL}?subject=${encodeURIComponent(form.dataset.subject)}&body=${encodeURIComponent(rows.map(r => r.join(": ")).join("\r\n"))}`;
-    status.textContent = `Your email app should now be open with everything filled in. Press send to finish. If nothing opened, email ${FORM_EMAIL} or call 416-720-0097.`;
+    location.href = `mailto:${to}?subject=${encodeURIComponent(form.dataset.subject)}&body=${encodeURIComponent(rows.map(r => r.join(": ")).join("\r\n"))}`;
+    status.textContent = `Your email app should now be open with everything filled in. Press send to finish. If nothing opened, email ${to} or call 416-720-0097.`;
   });
 });
 }
